@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Material Price Dashboard — March 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0f10;
+  --bg2: #18181b;
+  --bg3: #222226;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #f0ede8;
+  --text2: #9a9890;
+  --text3: #5a5855;
+  --red: #e24b4a;
+  --red-bg: rgba(226,75,74,0.12);
+  --amber: #ef9f27;
+  --amber-bg: rgba(239,159,39,0.12);
+  --green: #5dcaa5;
+  --green-bg: rgba(93,202,165,0.12);
+  --blue: #378add;
+  --blue-bg: rgba(55,138,221,0.12);
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+.page { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+/* Header */
+.header { margin-bottom: 2rem; padding-bottom: 1.25rem; border-bottom: 0.5px solid var(--border); display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; }
+.header-left h1 { font-size: 22px; font-weight: 500; letter-spacing: -0.02em; color: var(--text); }
+.header-left p { font-size: 12px; color: var(--text2); margin-top: 4px; }
+.header-right { font-size: 11px; color: var(--text3); text-align: right; line-height: 1.8; }
+
+/* Section label */
+.sec { font-size: 10px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--text3); margin: 2rem 0 .75rem; }
+
+/* Filters */
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1.5rem; }
+.fbtn { font-size: 12px; font-family: 'DM Sans', sans-serif; padding: 5px 14px; border-radius: 20px; border: 0.5px solid var(--border2); background: transparent; color: var(--text2); cursor: pointer; transition: all .15s; }
+.fbtn:hover { border-color: var(--text2); color: var(--text); }
+.fbtn.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+/* Metric cards */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin-bottom: 2rem; }
+.mcard { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 14px 16px; transition: border-color .15s; }
+.mcard:hover { border-color: var(--border2); }
+.mcard-name { font-size: 11px; color: var(--text2); margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mcard-val { font-size: 22px; font-weight: 500; font-family: 'DM Mono', monospace; color: var(--text); letter-spacing: -0.02em; }
+.mcard-chg { font-size: 11px; margin-top: 5px; display: flex; align-items: center; gap: 6px; }
+.badge { font-size: 10px; font-weight: 500; padding: 1px 6px; border-radius: 3px; }
+.bH { background: var(--red-bg); color: var(--red); }
+.bM { background: var(--amber-bg); color: var(--amber); }
+.bL { background: var(--green-bg); color: var(--green); }
+.up { color: var(--red); }
+.down { color: var(--blue); }
+.flat { color: var(--text3); }
+
+/* Alert strip */
+.alerts { display: flex; flex-direction: column; gap: 8px; margin-bottom: 2rem; }
+.alert { padding: 10px 14px; border-radius: var(--radius-sm); font-size: 13px; border-left: 2px solid transparent; }
+.alert-red { background: var(--red-bg); border-color: var(--red); color: #f5a5a5; }
+.alert-amber { background: var(--amber-bg); border-color: var(--amber); color: #f5cb80; }
+.alert-blue { background: var(--blue-bg); border-color: var(--blue); color: #90bef0; }
+.alert strong { font-weight: 500; }
+
+/* Charts */
+.chart-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.cbox { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+.cbox-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+.cbox-sub { font-size: 11px; color: var(--text3); margin-bottom: 10px; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; }
+.leg { font-size: 11px; color: var(--text2); display: flex; align-items: center; gap: 5px; }
+.sw { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+.chart-wrap { position: relative; width: 100%; height: 200px; }
+
+/* Heatmap */
+.hm-outer { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 2rem; overflow-x: auto; }
+.hm-table { width: 100%; border-collapse: separate; border-spacing: 5px; }
+.hm-table th { font-size: 11px; font-weight: 500; color: var(--text2); text-align: center; padding: 6px 4px; }
+.hm-table td.mat-name { font-size: 12px; color: var(--text2); text-align: left; padding-right: 10px; white-space: nowrap; }
+.hm-cell { font-size: 11px; font-weight: 500; text-align: center; padding: 7px 4px; border-radius: 5px; }
+.hmH { background: var(--red-bg); color: var(--red); }
+.hmM { background: var(--amber-bg); color: var(--amber); }
+.hmL { background: var(--green-bg); color: var(--green); }
+.hmN { background: var(--bg3); color: var(--text3); }
+
+/* Change bar chart full width */
+.full-cbox { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px; }
+
+/* Footer */
+.footer { font-size: 11px; color: var(--text3); margin-top: 2rem; padding-top: 1rem; border-top: 0.5px solid var(--border); line-height: 1.8; }
+
+@media(max-width: 600px) {
+  .header { flex-direction: column; align-items: flex-start; }
+  .header-right { text-align: left; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="header-left">
+      <h1>Material Price Intelligence</h1>
+      <p>Infrastructure project cost tracking &nbsp;·&nbsp; India &nbsp;·&nbsp; March 2026</p>
+    </div>
+    <div class="header-right">
+      Period: Nov 2025 – 13 Mar 2026<br>
+      Brent crude: $119.50/bbl (09-Mar shock)<br>
+      Next HPCL revision: ~16 Mar 2026
+    </div>
+  </div>
+
+  <!-- Alerts -->
+  <div class="sec">Priority alerts</div>
+  <div class="alerts">
+    <div class="alert alert-red"><strong>Aluminium</strong> — US tariffs on Canada/Mexico removed key supply. LME warehouse drawdown 13,425 MT in 9 sessions. Strongest upward momentum tracked (+7.5% WoW).</div>
+    <div class="alert alert-red"><strong>Bitumen</strong> — HPCL revision due ~16 Mar. Brent jumped 29% to $119.50 on Iran-US strikes. Most exposed: airport runway &amp; road packages.</div>
+    <div class="alert alert-amber"><strong>Diesel HSD</strong> — Frozen at ₹90.03/ltr since Jan despite Brent +29%. OMC losses unsustainable. Correction will cascade across freight, plant ops, DG sets.</div>
+    <div class="alert alert-blue"><strong>Steel</strong> — Stable in Q1. Watch Q2 if crude stays above $100/bbl — freight &amp; energy costs will feed through to pricing.</div>
+  </div>
+
+  <!-- Sector filter -->
+  <div class="sec">Filter by sector</div>
+  <div class="filters" id="filters">
+    <button class="fbtn active" data-sector="all">All sectors</button>
+    <button class="fbtn" data-sector="Airport">Airport</button>
+    <button class="fbtn" data-sector="Railway">Railway</button>
+    <button class="fbtn" data-sector="Roads">Roads</button>
+    <button class="fbtn" data-sector="All Sectors">All project types</button>
+  </div>
+
+  <!-- Material cards -->
+  <div class="sec">Current prices</div>
+  <div class="card-grid" id="cardGrid"></div>
+
+  <!-- Charts row 1 -->
+  <div class="sec">Price trend lines</div>
+  <div class="chart-row">
+    <div class="cbox">
+      <div class="cbox-title">Copper &amp; Aluminium — daily (2–13 Mar)</div>
+      <div class="cbox-sub">MCX Rs/kg &nbsp;·&nbsp; LME Rs/kg @₹85/$</div>
+      <div class="legend">
+        <span class="leg"><span class="sw" style="background:#e24b4a"></span>Copper (left axis)</span>
+        <span class="leg"><span class="sw" style="background:#378add"></span>Aluminium (right axis)</span>
+      </div>
+      <div class="chart-wrap"><canvas id="c1"></canvas></div>
+    </div>
+    <div class="cbox">
+      <div class="cbox-title">Bitumen — fortnightly (Jan – Mar)</div>
+      <div class="cbox-sub">Rs/MT &nbsp;·&nbsp; HPCL Vizag bulk grades</div>
+      <div class="legend">
+        <span class="leg"><span class="sw" style="background:#ba7517"></span>VG10</span>
+        <span class="leg"><span class="sw" style="background:#ef9f27"></span>VG30</span>
+        <span class="leg"><span class="sw" style="background:#fac775"></span>VG40</span>
+      </div>
+      <div class="chart-wrap"><canvas id="c2"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-row">
+    <div class="cbox">
+      <div class="cbox-title">Steel — monthly (Nov 25 – Mar 26)</div>
+      <div class="cbox-sub">Rs/MT &nbsp;·&nbsp; manufacturer circulars</div>
+      <div class="legend">
+        <span class="leg"><span class="sw" style="background:#7f77dd"></span>TMT Fe500D</span>
+        <span class="leg"><span class="sw" style="background:#5a5855"></span>Structural MS</span>
+      </div>
+      <div class="chart-wrap"><canvas id="c3"></canvas></div>
+    </div>
+    <div class="cbox">
+      <div class="cbox-title">Diesel HSD — monthly (Nov 25 – Mar 26)</div>
+      <div class="cbox-sub">Rs/litre &nbsp;·&nbsp; IOCL Mumbai retail</div>
+      <div class="legend">
+        <span class="leg"><span class="sw" style="background:#5dcaa5"></span>Diesel (flat — latent risk)</span>
+      </div>
+      <div class="chart-wrap"><canvas id="c4"></canvas></div>
+    </div>
+  </div>
+
+  <!-- MoM % change -->
+  <div class="sec">MoM / WoW % change — all materials</div>
+  <div class="full-cbox">
+    <div class="cbox-sub">Red = HIGH risk &nbsp;·&nbsp; Amber = MEDIUM &nbsp;·&nbsp; Teal = LOW &nbsp;·&nbsp; Blue = price falling</div>
+    <div class="chart-wrap" style="height:250px"><canvas id="c5"></canvas></div>
+  </div>
+
+  <!-- Heatmap -->
+  <div class="sec">Sector exposure heatmap</div>
+  <div class="hm-outer">
+    <table class="hm-table" id="hmTable"></table>
+  </div>
+
+  <div class="footer">
+    Sources: MCX/Upstox &nbsp;·&nbsp; LME/Westmetall (Al @₹85/$) &nbsp;·&nbsp; HPCL PetroBazaar &nbsp;·&nbsp; SteelMint/SAIL &nbsp;·&nbsp; BigMint India &nbsp;·&nbsp; CMA/UltraTech &nbsp;·&nbsp; IOCL Portal &nbsp;·&nbsp; MORTH SOR<br>
+    Note: Al Mar 12 indicative; Mar 13 LME session in progress. Feb W2 bulk bitumen not published by HPCL Vizag. Diesel unchanged since Jan despite Brent +29% — correction pending.
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const MATERIALS = [
+  {name:'Copper (MCX)',unit:'Rs/kg',val:'1,199',chg:'-1.3% WoW',dir:'down',risk:'H',sectors:['Airport','Railway']},
+  {name:'Aluminium (LME)',unit:'Rs/kg',val:'~296',chg:'+7.5% WoW',dir:'up',risk:'H',sectors:['Airport']},
+  {name:'Bitumen VG10 Bulk',unit:'Rs/MT',val:'49,920',chg:'+4.6% MoM',dir:'up',risk:'H',sectors:['Roads','Airport']},
+  {name:'Bitumen VG30 Bulk',unit:'Rs/MT',val:'50,020',chg:'+4.6% MoM',dir:'up',risk:'H',sectors:['Roads','Airport']},
+  {name:'Bitumen VG40 Bulk',unit:'Rs/MT',val:'52,590',chg:'+4.6% MoM',dir:'up',risk:'H',sectors:['Roads']},
+  {name:'Bitumen VG10 Pkd',unit:'Rs/MT',val:'60,120',chg:'+3.1% MoM',dir:'up',risk:'H',sectors:['Roads','Airport']},
+  {name:'Bitumen VG30 Pkd',unit:'Rs/MT',val:'60,890',chg:'+3.9% MoM',dir:'up',risk:'H',sectors:['Roads','Airport']},
+  {name:'TMT Steel Fe500D',unit:'Rs/MT',val:'49,500',chg:'-0.2% MoM',dir:'down',risk:'L',sectors:['Airport','Railway','Roads','All Sectors']},
+  {name:'Structural Steel MS',unit:'Rs/MT',val:'58,500',chg:'— MoM',dir:'flat',risk:'L',sectors:['Airport','Railway']},
+  {name:'Rail Steel 60kg/m',unit:'Rs/kg',val:'52',chg:'— MoM',dir:'flat',risk:'L',sectors:['Railway']},
+  {name:'Cement OPC 53',unit:'Rs/bag',val:'375',chg:'— MoM',dir:'flat',risk:'L',sectors:['Airport','Railway','Roads','All Sectors']},
+  {name:'Diesel HSD',unit:'Rs/ltr',val:'90.03',chg:'— MoM',dir:'flat',risk:'M',sectors:['Airport','Railway','Roads','All Sectors']},
+  {name:'Aggregates 20mm',unit:'Rs/MT',val:'1,200',chg:'— MoM',dir:'flat',risk:'L',sectors:['Roads','Railway']},
+];
+
+const HEATMAP_ROWS = [
+  {mat:'Copper',Airport:'H',Railway:'H',Roads:'-',All:'-'},
+  {mat:'Aluminium',Airport:'H',Railway:'-',Roads:'-',All:'-'},
+  {mat:'Bitumen',Airport:'H',Railway:'-',Roads:'H',All:'-'},
+  {mat:'TMT Steel',Airport:'L',Railway:'L',Roads:'L',All:'L'},
+  {mat:'Structural Steel',Airport:'L',Railway:'L',Roads:'-',All:'-'},
+  {mat:'Cement',Airport:'L',Railway:'L',Roads:'L',All:'L'},
+  {mat:'Diesel HSD',Airport:'M',Railway:'M',Roads:'M',All:'M'},
+  {mat:'Rail Steel',Airport:'-',Railway:'L',Roads:'-',All:'-'},
+  {mat:'Aggregates',Airport:'-',Railway:'L',Roads:'L',All:'-'},
+];
+
+function buildCards(sector) {
+  const grid = document.getElementById('cardGrid');
+  const mats = sector === 'all' ? MATERIALS : MATERIALS.filter(m => m.sectors.includes(sector));
+  grid.innerHTML = mats.map(m => `
+    <div class="mcard">
+      <div class="mcard-name">${m.name} <span class="badge b${m.risk}">${m.risk==='H'?'HIGH':m.risk==='M'?'MED':'LOW'}</span></div>
+      <div class="mcard-val">₹${m.val}</div>
+      <div class="mcard-chg">
+        <span class="${m.dir}">${m.chg}</span>
+        <span style="font-size:10px;color:#5a5855">${m.unit}</span>
+      </div>
+    </div>`).join('');
+}
+buildCards('all');
+
+document.getElementById('filters').addEventListener('click', e => {
+  const btn = e.target.closest('.fbtn');
+  if (!btn) return;
+  document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  buildCards(btn.dataset.sector);
+});
+
+function buildHeatmap() {
+  const sectors = ['Airport','Railway','Roads','All'];
+  let html = '<thead><tr><th style="text-align:left">Material</th>';
+  sectors.forEach(s => html += `<th>${s}</th>`);
+  html += '</tr></thead><tbody>';
+  HEATMAP_ROWS.forEach(row => {
+    html += `<tr><td class="mat-name">${row.mat}</td>`;
+    sectors.forEach(s => {
+      const v = row[s];
+      const cls = v==='-'?'hmN':v==='H'?'hmH':v==='M'?'hmM':'hmL';
+      const label = v==='-'?'—':v==='H'?'HIGH':v==='M'?'MED':'LOW';
+      html += `<td class="hm-cell ${cls}">${label}</td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</tbody>';
+  document.getElementById('hmTable').innerHTML = html;
+}
+buildHeatmap();
+
+const gc = 'rgba(255,255,255,0.06)';
+const tc = '#5a5855';
+
+// Chart 1: Copper + Aluminium dual axis
+new Chart(document.getElementById('c1'), {
+  type: 'line',
+  data: {
+    labels: ['2-Mar','3-Mar','4-Mar','5-Mar','6-Mar','9-Mar','10-Mar','11-Mar','12-Mar','13-Mar'],
+    datasets: [
+      {label:'Copper',data:[null,1214.8,1202.7,1209.3,1200.45,1224,1203.6,1193.45,1205.6,1199.1],borderColor:'#e24b4a',backgroundColor:'rgba(226,75,74,0.06)',borderWidth:2,pointRadius:3,tension:0.3,fill:true,yAxisID:'y'},
+      {label:'Aluminium',data:[274,278,287,280,288,290,289,295,296,null],borderColor:'#378add',backgroundColor:'rgba(55,138,221,0.06)',borderWidth:2,pointRadius:3,tension:0.3,fill:true,yAxisID:'y2'}
+    ]
+  },
+  options: {
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{ticks:{color:tc,font:{size:10}},grid:{color:gc}},
+      y:{ticks:{color:tc,font:{size:10},callback:v=>'₹'+v},grid:{color:gc},min:1180,max:1235,position:'left'},
+      y2:{ticks:{color:tc,font:{size:10},callback:v=>'₹'+v},grid:{display:false},min:265,max:310,position:'right'}
+    }
+  }
+});
+
+// Chart 2: Bitumen
+new Chart(document.getElementById('c2'), {
+  type: 'line',
+  data: {
+    labels: ['Jan W1','Jan W2','Feb W1','Mar W1'],
+    datasets: [
+      {label:'VG10',data:[48070,47610,47730,49920],borderColor:'#ba7517',backgroundColor:'rgba(186,117,23,0.07)',borderWidth:2,pointRadius:4,tension:0.2,fill:true},
+      {label:'VG30',data:[48170,47710,47830,50020],borderColor:'#ef9f27',backgroundColor:'transparent',borderWidth:2,pointRadius:4,tension:0.2},
+      {label:'VG40',data:[50780,50250,50380,52590],borderColor:'#fac775',backgroundColor:'transparent',borderWidth:2,pointRadius:4,tension:0.2}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{ticks:{color:tc,font:{size:10}},grid:{color:gc}},
+      y:{ticks:{color:tc,font:{size:10},callback:v=>'₹'+(v/1000).toFixed(0)+'k'},grid:{color:gc},min:46000}
+    }
+  }
+});
+
+// Chart 3: Steel
+new Chart(document.getElementById('c3'), {
+  type: 'line',
+  data: {
+    labels: ['Nov','Dec','Jan','Feb','Mar'],
+    datasets: [
+      {label:'TMT Fe500D',data:[48200,48500,48900,49600,49500],borderColor:'#7f77dd',backgroundColor:'transparent',borderWidth:2,pointRadius:4,tension:0.2},
+      {label:'Structural MS',data:[57000,57500,57800,58500,58500],borderColor:'#5a5855',backgroundColor:'transparent',borderWidth:2,pointRadius:4,tension:0.2}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{ticks:{color:tc,font:{size:10}},grid:{color:gc}},
+      y:{ticks:{color:tc,font:{size:10},callback:v=>'₹'+(v/1000).toFixed(0)+'k'},grid:{color:gc},min:46000}
+    }
+  }
+});
+
+// Chart 4: Diesel
+new Chart(document.getElementById('c4'), {
+  type: 'line',
+  data: {
+    labels: ['Nov','Dec','Jan','Feb','Mar'],
+    datasets: [
+      {label:'Diesel',data:[90.03,90.03,90.03,90.03,90.03],borderColor:'#5dcaa5',backgroundColor:'rgba(93,202,165,0.07)',borderWidth:2,pointRadius:4,borderDash:[5,4],fill:true,tension:0}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{ticks:{color:tc,font:{size:10}},grid:{color:gc}},
+      y:{ticks:{color:tc,font:{size:10},callback:v=>'₹'+v.toFixed(2)},grid:{color:gc},min:85,max:96}
+    }
+  }
+});
+
+// Chart 5: % change bars
+const changeLabels = ['Copper','Aluminium','Bit. VG10','Bit. VG30','Bit. VG40','Bit. V10P','Bit. V30P','TMT Steel','Struct. Steel','Rail Steel','Cement','Diesel','Aggregates'];
+const changeVals = [-1.3,7.5,4.59,4.59,4.59,3.09,3.93,-0.2,0,0,0,0,0];
+const riskLevels = ['H','H','H','H','H','H','H','L','L','L','L','M','L'];
+const barColors = changeVals.map((v,i) => {
+  if(v > 0) return riskLevels[i]==='H'?'#e24b4a':riskLevels[i]==='M'?'#ef9f27':'#5dcaa5';
+  if(v < 0) return '#378add';
+  return '#3a3935';
+});
+
+new Chart(document.getElementById('c5'), {
+  type: 'bar',
+  data: {
+    labels: changeLabels,
+    datasets: [{label:'% change',data:changeVals,backgroundColor:barColors,borderRadius:4}]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.y.toFixed(2)+'%'}}},
+    scales:{
+      x:{ticks:{color:tc,font:{size:11}},grid:{color:gc}},
+      y:{ticks:{color:tc,font:{size:11},callback:v=>v+'%'},grid:{color:gc}}
+    }
+  }
+});
+</script>
+</body>
+</html>
